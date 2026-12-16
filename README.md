@@ -18,6 +18,10 @@ stack); code, commands and file names are language-neutral.
 Total: 11 skills. Per-skill descriptions and scopes: [INDEX.md](INDEX.md)
 (generated from frontmatter — do not edit by hand).
 
+Start with [`PRINCIPLES.md`](PRINCIPLES.md) — the one-page rulebook the skills
+expand on: instance vs deliverable, starter kits, orchestration, project docs
+(SPEC / DOCS / AGENTS / README), secrets hygiene.
+
 ## What is here
 
 | Area | Skills |
