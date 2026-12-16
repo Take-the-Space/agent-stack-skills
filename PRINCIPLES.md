@@ -71,12 +71,18 @@ Plus eyes: project names, box names, private URLs, screenshots with data,
 fresh `git log -p` (a secret in history is not cured by deleting the file —
 rotation is required).
 
+**Where artifacts live.** Instance artifacts (ours) are stored in the
+**owner's personal private repositories**. Deliverables (for others) are
+stored in the **organization's private repositories**; a repository is made
+public only by an explicit decision. Starter kits live in the organization as
+private repositories too.
+
 Working in this repo:
 
 | Repo | Class | Notes |
 |---|---|---|
 | [`agent-stack-skills`](https://github.com/Take-the-Space/agent-stack-skills) | deliverable (public) | anonymised skills + this file + LICENSE |
-| `opencode-skills` | instance (private) | the full skill set with real paths and kits; `INDEX.md`/`README.md` generated from frontmatter |
+| `opencode-skills` (personal, private) | instance | the full skill set with real paths and kits; `INDEX.md`/`README.md` generated from frontmatter |
 
 ---
 
