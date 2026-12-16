@@ -139,8 +139,7 @@ Roles (prompts live with the agent config, one file per role):
 - **QA** — builds, runs tests, walks the acceptance criteria, fixes what it
   finds, runs the security contour, maintains `DOCS.md`, updates `AGENTS.md`.
 
-Rules: never invent success — every statement in a report is backed by real
-command output; a worker stuck twice in a row means simplify or change
+Rules: a worker stuck twice in a row means simplify or change
 approach; when code diverges from `AGENTS.md`, fix the map; commits are
 logical atoms; doubts go into the report instead of silently widening the
 scope. QA model tier follows risk (high for money/billing, auth, public
@@ -180,3 +179,14 @@ part of the QA verdict, on par with security.
 - Public surfaces: auth on mutations and personal reads; no secrets or PII in
   replies, errors, stack traces or logs; webhook signatures verified; repeated
   calls idempotent.
+
+---
+
+## 6. Rules about rules
+
+1. **Never invent success.** Every claim in a report — readiness, result,
+   verification — is backed by real command output. "It should work" is not a
+   claim.
+2. **Exceptions are written down.** A rule may be broken deliberately, but
+   only with a note in `SPEC.md`/`DOCS.md` (why, and what instead); a silent
+   violation is not an exception, it is drift.
