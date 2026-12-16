@@ -1,0 +1,176 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "assistant",
+  "model": "sail/glm-5.3-flash-balanced",
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    { "action": "provider.use", "resource": "sail", "effect": "allow" }
+  ],
+  "compaction": {
+    "auto": true,
+    "keep": {
+      "tokens": 16000
+    },
+    "buffer": 64000
+  },
+  "tool_output": {
+    "max_lines": 400,
+    "max_bytes": 16384
+  },
+  "agents": {
+    "compaction": {
+      "model": "sail/glm-5.3-flash"
+    }
+  },
+  "providers": {
+    "sail": {
+      "name": "Sail Research",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "https://api.sailresearch.com/v1",
+        "apiKey": "PASTE_SAIL_API_KEY"
+      },
+      "body": {
+        "store": true
+      },
+      "models": {
+        "glm-5.3-flash-balanced": {
+          "modelID": "zai-org/GLM-5.3-Flash",
+          "name": "GLM 5.3 Flash (balanced)",
+          "body": {
+            "metadata": {
+              "completion_window": "balanced"
+            }
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ]
+          },
+          "limit": {
+            "context": 128000,
+            "output": 32000
+          }
+        },
+        "glm-5.3-flash": {
+          "modelID": "zai-org/GLM-5.3-Flash",
+          "name": "GLM 5.3 Flash (asap)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ]
+          },
+          "limit": {
+            "context": 128000,
+            "output": 32000
+          }
+        },
+        "kimi-k3": {
+          "modelID": "moonshotai/Kimi-K3",
+          "name": "Kimi K3 (умная + картинки)",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ]
+          },
+          "limit": {
+            "context": 128000,
+            "output": 32000
+          }
+        },
+        "glm-5.3-balanced": {
+          "modelID": "zai-org/GLM-5.3",
+          "name": "GLM 5.3 (balanced)",
+          "body": {
+            "metadata": {
+              "completion_window": "balanced"
+            }
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 128000,
+            "output": 32000
+          }
+        },
+        "deepseek-v4.1-flash-1017-balanced": {
+          "modelID": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+          "name": "DeepSeek V4.1 Flash 1017 (balanced)",
+          "body": {
+            "metadata": {
+              "completion_window": "balanced"
+            }
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 128000,
+            "output": 32000
+          }
+        },
+        "glm-5.3-flash-qa-high": {
+          "modelID": "zai-org/GLM-5.3-Flash",
+          "name": "GLM 5.3 Flash QA (asap, high reasoning)",
+          "body": {
+            "reasoning_effort": "high"
+          },
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ]
+          },
+          "limit": {
+            "context": 128000,
+            "output": 32000
+          }
+        }
+      }
+    }
+  },
+  "mcp": {
+    "servers": {
+      "graphiti-memory": {
+        "type": "remote",
+        "url": "http://127.0.0.1:8000/mcp/",
+        "oauth": false
+      },
+      "journal": {
+        "type": "local",
+        "command": [
+          "/root/oc-memory/venv/bin/python",
+          "/root/oc-memory/journal/journal_mcp.py"
+        ]
+      }
+    }
+  },
+  "plugins": [
+    {
+      "package": "/root/oc-memory/opencode-graphiti-extractor",
+      "options": {
+        "graphitiUrl": "http://127.0.0.1:8000/mcp/?codemode=false",
+        "groupId": "default",
+        "debounceMs": 60000,
+        "minTurns": 2
+      }
+    }
+  ],
+  "instructions": [
+    "/root/.config/opencode/graphiti-memory.md"
+  ]
+}

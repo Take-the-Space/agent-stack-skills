@@ -1,0 +1,130 @@
+# Graphiti MCP Server configuration
+# LLM:    Sail Research, zai-org/GLM-5.3-Flash (OpenAI-compatible)
+# Embed:  OpenRouter qwen/qwen3-embedding-8b (4096 dims, менять нельзя — векторы в графе)
+# DB:     FalkorDB (redis)
+# Secrets come from environment variables (see docker run).
+# LLM_REASONING_EFFORT=minimal is injected by run.ps1 + patches/sitecustomize.py
+# (GLM-5.3-Flash: ~1 reasoning token instead of dozens, 3-7 s per call).
+# LLM_COMPLETION_WINDOW=balanced switches Sail to its cheaper tariff; sitecustomize.py
+# injects it into each request's metadata.completion_window.
+#
+# LLM и embedder ходят в РАЗНЫЕ провайдеры и авторизуются разными ключами:
+# Sail отдаёт только чат-модели, эмбеддинги остаются на OpenRouter.
+
+server:
+  transport: "http"
+  host: "0.0.0.0"
+  port: 8000
+
+llm:
+  provider: "openai"
+  model: ${MODEL_NAME:zai-org/GLM-5.3-Flash}
+  max_tokens: 8192
+  # Sail держит json_schema (проверено), поэтому остаёмся на строгой схеме.
+  # Если провайдер начнёт отвечать 400 на response_format — поставить json_object.
+  structured_output_mode: ${LLM_STRUCTURED_OUTPUT_MODE:json_schema}
+  providers:
+    openai:
+      api_key: ${LLM_API_KEY}
+      api_url: ${LLM_API_URL:https://api.sailresearch.com/v1}
+      organization_id: ${OPENAI_ORGANIZATION_ID:}
+
+embedder:
+  provider: "openai"
+  model: ${EMBEDDER_MODEL:qwen/qwen3-embedding-8b}
+  dimensions: 4096
+  providers:
+    openai:
+      api_key: ${EMBEDDER_API_KEY}
+      api_url: ${EMBEDDER_API_URL:https://openrouter.ai/api/v1}
+      organization_id: ${OPENAI_ORGANIZATION_ID:}
+
+database:
+  provider: "falkordb"
+  providers:
+    falkordb:
+      uri: ${FALKORDB_URI:redis://host.docker.internal:6379}
+      password: ${FALKORDB_PASSWORD:}
+      database: ${FALKORDB_DATABASE:default_db}
+
+graphiti:
+  group_id: ${GRAPHITI_GROUP_ID:opencode}
+  episode_id_prefix: ${EPISODE_ID_PREFIX:}
+  user_id: ${USER_ID:opencode}
+  entity_types:
+    - name: "Preference"
+      description: "User preferences, choices, opinions, or selections"
+    - name: "Requirement"
+      description: "Specific needs, features, or functionality that must be fulfilled"
+    - name: "Procedure"
+      description: "Standard operating procedures and sequential instructions"
+    - name: "Location"
+      description: "Physical or virtual places where activities occur"
+    - name: "Event"
+      description: "Time-bound activities, occurrences, or experiences"
+    - name: "Organization"
+      description: "Companies, institutions, groups, or formal entities"
+    - name: "Document"
+      description: "Information content in various forms (books, articles, reports, etc.)"
+    - name: "Topic"
+      description: "Subject of conversation, interest, or knowledge domain (use as last resort)"
+    - name: "Person"
+      description: "An individual human referenced in the content"
+    - name: "Object"
+      description: "Physical items, tools, devices, or possessions (use as last resort)"
+
+  # --- Edge (fact) types: a controlled vocabulary for relationships. When a name
+  # matches a model in Graphiti's src/models/edge_types.py the rich model is used;
+  # otherwise a documentation-only typed edge is built from the description.
+  edge_types:
+    - name: "WORKS_ON"
+      description: "A person or organization works on, maintains, or develops an entity (project, repo, site)"
+    - name: "OWNS"
+      description: "A person or organization owns or is responsible for an entity"
+    - name: "USES"
+      description: "An entity uses another entity as a tool, technology, library, or service"
+    - name: "DEPENDS_ON"
+      description: "An entity depends on another entity"
+    - name: "PART_OF"
+      description: "An entity is a component, section, or member of another entity"
+    - name: "LOCATED_IN"
+      description: "An entity is situated in or associated with a location"
+    - name: "COMMUNICATES_VIA"
+      description: "A person communicates through a channel, account, or bot"
+    - name: "PREFERS"
+      description: "A person prefers, wants, or requires an entity or behaviour"
+    - name: "CONTAINS"
+      description: "An entity contains or holds another entity as content or data"
+    - name: "DEPLOYED_ON"
+      description: "A system or site is deployed or hosted on a platform or infrastructure"
+    - name: "PUBLISHED_TO"
+      description: "An artifact is published, released, or uploaded to a registry or channel"
+    - name: "REFERENCES"
+      description: "An entity references, links to, or cites another entity"
+    - name: "RELATES_TO"
+      description: "Generic fallback relationship when no specific type fits"
+
+  # Which edge types may connect which entity types. 'Entity' is a wildcard for
+  # either endpoint. The Entity->Entity rule keeps the vocabulary ordered while
+  # never dropping a relation for lack of a matching pair.
+  edge_type_map:
+    - source: "Entity"
+      target: "Entity"
+      edge_types:
+        - "WORKS_ON"
+        - "OWNS"
+        - "USES"
+        - "DEPENDS_ON"
+        - "PART_OF"
+        - "LOCATED_IN"
+        - "COMMUNICATES_VIA"
+        - "PREFERS"
+        - "CONTAINS"
+        - "DEPLOYED_ON"
+        - "PUBLISHED_TO"
+        - "REFERENCES"
+        - "RELATES_TO"
+    - source: "Person"
+      target: "Location"
+      edge_types: ["LOCATED_IN"]
+
