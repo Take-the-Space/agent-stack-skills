@@ -182,7 +182,35 @@ part of the QA verdict, on par with security.
 
 ---
 
-## 6. Rules about rules
+## 6. Deployment and hosting
+
+1. **Default deployment is the standard pipeline:** code on GitHub, CI/CD via
+   GitHub Actions, production on Cloudflare (Workers/Pages, D1, R2, KV),
+   edge functions. Every new project starts with this pipeline unless stated
+   otherwise.
+2. **Exception — projects targeting Russia.** If the product targets users
+   in Russia (blockings, payments, personal-data laws), production runs on
+   a Russian stack: hosting/servers inside Russia, domestic replacements for
+   unavailable services. Mapping: Supabase → **PocketBase** (or Postgres on a
+   Russian host), Vercel/Cloudflare → Russian hosting, foreign SaaS
+   (payments, email, analytics) → RU-available analogues. Fix the hosting
+   choice in `SPEC.md`/`AGENTS.md`.
+3. **Development and testing always use the default pipeline, even for
+   RU-targeted projects.** GitHub for code and CI, Cloudflare (preview
+   environments, D1, etc.) for dev stands. Services blocked in Russia do not
+   get in the way during development; the stack swap applies to production
+   only.
+4. **Environment split is documented:** in the project's `AGENTS.md` — what
+   runs where (dev/test on the default pipeline, prod per §1 or §2) and which
+   env vars/secrets differ per environment. Keep DB migrations portable where
+   possible so a pipeline swap does not break the schema.
+5. **First production deploy of a RU-targeted project is verified by hand:**
+   reachability from Russia, TLS, domain in a RU zone, working
+   payments/notifications — per the QA checklist.
+
+---
+
+## 7. Rules about rules
 
 1. **Never invent success.** Every claim in a report — readiness, result,
    verification — is backed by real command output. "It should work" is not a
